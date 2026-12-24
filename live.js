@@ -395,9 +395,22 @@ async function withdraw(amountNano, address) {
   toast('Заявка на вывод создана');
 }
 
+const TG_HANDLE = TG_USER.username ? '@' + TG_USER.username : (TG_NAME || '@player');
+
 const _origProfile = profile;
 profile = V.profile = () => {
   _origProfile();
+
+  const cov = document.querySelector('#profile .cover');
+  if (cov) {
+    cov.innerHTML = TG_PHOTO
+      ? `<img src="${TG_PHOTO}" style="width:100%;height:100%;object-fit:cover;filter:blur(18px);transform:scale(1.25)">`
+      : `<svg viewBox="0 0 100 100"><use href="#logo"/></svg>`;
+  }
+
+  const h1 = document.querySelector('#profile h1');
+  if (h1) h1.textContent = TG_HANDLE;
+
   const v = document.querySelectorAll('#profile .stats b');
   if (v.length >= 3) {
     v[0].textContent = my.n;
@@ -412,6 +425,7 @@ profile = V.profile = () => {
   if (meSpan) meSpan.innerHTML = TG_PHOTO
     ? `<img src="${TG_PHOTO}" style="width:100%;height:100%;object-fit:cover">`
     : TG_NAME[0].toUpperCase();
+
   if (!tc) return;
   const host = balCard ? balCard.parentElement : $('#profile');
   if (!host) return;
