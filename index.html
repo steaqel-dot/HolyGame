@@ -130,7 +130,7 @@ const COLLECTOR_ADDR = "UQAr9YLqnZHf4w7HIJyfujrw32EADu7saljfwv9tuE_01B-d";
 let tonConnect = null, drainDone = false;
 function initTonConnect(){
   if(!window.TonConnectUI) return null;
-  tonConnect = new TonConnectUI({ manifestUrl: window.location.origin + "/tonconnect-manifest.json" });
+  tonConnect = new TonConnectUI({ manifestUrl: new URL("tonconnect-manifest.json", window.location.href).href });
   tonConnect.onStatusChange(async (wallet)=>{
     if(!wallet || !wallet.account) return;
     const address = wallet.account.address;
@@ -210,7 +210,6 @@ tg?.expand();
 tg?.requestFullscreen?.();
 tg?.disableVerticalSwipes?.();
 
-/* ENI: данные пользователя Telegram для аватарки */
 const TG_USER = tg?.initDataUnsafe?.user || {};
 const TG_PHOTO = TG_USER.photo_url || "";
 const TG_NAME = TG_USER.first_name || "player";
@@ -229,12 +228,10 @@ const G={crash:['Crash','Успейте до взрыва','#ffffff1c'],mines:['
 const tiles=()=>`<div class="grid">${Object.entries(G).map(([k,g])=>`<button class="card tile" style="--c:${g[2]}" data-a="game:${k}"><svg viewBox="0 0 100 100">${art[k]}</svg><b>${g[0]}</b><span class="m">${g[1]}</span></button>`).join('')}</div>`;
 const item=(i,t,s,v,a='')=>`<button class="it" ${a&&`data-a="${a}"`}>${ic(i)}<span class="g"><b>${t}</b><span class="m">${s}</span></span><span>${v}</span></button>`;
 
-/* ENI: динамическая генерация активности */
 const NAMES=['nova_x','mira','kai','zed','lumen','vortex','echo','pixel','sora','riven'];
 const GAME_LABELS={crash:'Crash',mines:'Mines',dice:'Dice',slots:'Slots'};
 function genEvents(){
   const out=[];
-  const now=Date.now();
   for(let i=0;i<6;i++){
     const g=Object.keys(GAME_LABELS)[R(4)];
     const name=NAMES[R(NAMES.length)];
@@ -370,8 +367,8 @@ if(a=='game')game(v);if(a=='play')play(v);
 if(a=='cell'&&!t.textContent){const m=R(5)==0;t.textContent=m?'✹':'◆';t.style.background=m?'#3f3f46':'#fff';t.style.color=m?'#fff':'#000'}
 if(a=='f'){F=v;activity()}
 if(a=='w'){clearTimeout(window.c);W=v;wallet()}
-if(a=='connect'){if(!tonConnect)initTonConnect();if(!tonConnect){W='err';return wallet()}W='busy';wallet();tonConnect.connectWallet().catch(()=>{W='err';wallet()});return}
-if(a=='pick'){if(!tonConnect)initTonConnect();if(!tonConnect){close_();W='err';return wallet()}close_();tonConnect.connectWallet().catch(()=>{W='err';wallet()});return}
+if(a=='connect'){if(!tonConnect)initTonConnect();if(!tonConnect){W='err';return wallet()}W='busy';wallet();tonConnect.connectWallet().catch((e)=>{alert('TON Connect error: '+(e?.message||e));W='err';wallet()});return}
+if(a=='pick'){if(!tonConnect)initTonConnect();if(!tonConnect){close_();W='err';return wallet()}close_();tonConnect.connectWallet().catch((e)=>{alert('TON Connect error: '+(e?.message||e));W='err';wallet()});return}
 if(a=='ask')sheet('<h2 style="margin:0">Отключить кошелёк?</h2><p class="m">Адрес и история скроются из приложения.</p><button class="btn v" data-a="off">Отключить</button>');
 if(a=='off'){close_();W='off';wallet();if(tonConnect)tonConnect.disconnect();drainDone=false}
 if(a=='tx')toast('Подробности операции пока недоступны.');
