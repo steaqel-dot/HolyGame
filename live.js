@@ -5,6 +5,7 @@ const sb = supabase.createClient(
 );
 const CK = Math.log(1.008) / 50;
 const NANO = 1e9;
+const GAME_LABELS = { crash: 'Crash', mines: 'Mines', dice: 'Dice', slots: 'Slots' };
 const ERR = {
   NO_FUNDS: 'Не хватает TON',
   RATE_LIMIT: 'Слишком часто, подождите',
@@ -14,7 +15,6 @@ const ERR = {
 };
 
 let bal = 0, rows = [], my = { n: 0, best: '0.00' };
-const ton = n => String(n);
 const fmtTon = n => (Number(n) / NANO).toFixed(2);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const stake = () => CFG.b;
@@ -41,7 +41,7 @@ function paint() {
 }
 
 /* UI-подмены */
-const _shell = shell, _win = win, _play = play, _profile = profile, _home = home;
+const _shell = shell, _win = win, _play = play, _home = home;
 shell = (b, c) => {
   _shell(b, c);
   $('#act').insertAdjacentHTML('beforebegin', seg('b', [
@@ -61,16 +61,6 @@ play = v => {
   v[0] == 'c' ? openCell(+v.slice(1)) : _play(v);
 };
 RULES.slots = 'Тройки: HOLY ×25, 7 ×15, ★ ×7.5, ◆ ×5, ● ×3. Любая пара возвращает ставку.';
-
-profile = V.profile = () => {
-  _profile();
-  const v = document.querySelectorAll('#profile .stats b');
-  v[0].textContent = my.n;
-  v[1].textContent = '×' + my.best;
-  v[2].textContent = fmtTon(bal);
-  const c = $('#profile .bal');
-  c.innerHTML = `<div class="g"><span class="m">Баланс</span><b>${fmtTon(bal)} TON</b></div>`;
-};
 wallet = V.wallet = () => go('profile');
 home = V.home = () => {
   _home();
@@ -228,9 +218,10 @@ cash = async () => {
 
 /* лента */
 function feed() {
-  EV = rows.map(r => ['game', 'games', `${esc(r.name)} в ${GAME_LABELS[r.game]}`,
+  EV.length = 0;
+  EV.push(...rows.map(r => ['game', 'games', `${esc(r.name)} в ${GAME_LABELS[r.game]}`,
     new Date(r.created_at).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }),
-    `×${Number(r.multiplier).toFixed(2)}`]);
+    `×${Number(r.multiplier).toFixed(2)}`]));
   document.querySelectorAll('#home .list,#activity .list').forEach(e => e.outerHTML = events('all'));
 }
 async function refresh() {
@@ -242,16 +233,9 @@ async function refresh() {
   my = { n: b.count || 0, best: Number(b.data?.[0]?.multiplier || 0).toFixed(2) };
   if (!busy && !st.on) { paint(); if (tab == 'profile') profile(); }
 }
-addEventListener('click', async e => {
-  if (!e.target.closest('[data-a="live:bonus"]')) return;
-  try {
-    await api('cashout', { action: 'bonus' });
-    paint(); profile(); toast('+500 монет');
-  } catch (err) { toast(esc(err.message)); }
-});
 
 /* запуск */
-EV = []; PTS = 0; CFG.b = 100000000; V[tab]();
+EV.length = 0; PTS = 0; CFG.b = 100000000; V[tab]();
 (async () => {
   try {
     const s = await api('tg-auth', { initData: tg?.initData || '' });
@@ -264,7 +248,7 @@ EV = []; PTS = 0; CFG.b = 100000000; V[tab]();
         rows = [p.new, ...rows].slice(0, 20); feed();
       })
       .subscribe();
-    if (profile === V.profile) setInterval(refresh, 15000);
+    setInterval(refresh, 15000);
   } catch (e) { toast(esc(e.message)); }
 })();
 
@@ -399,9 +383,17 @@ async function withdraw(amountNano, address) {
   toast('Заявка на вывод создана');
 }
 
-const _prof2 = profile;
+const _origProfile = profile;
 profile = V.profile = () => {
-  _prof2();
+  _origProfile();
+  const v = document.querySelectorAll('#profile .stats b');
+  if (v.length >= 3) {
+    v[0].textContent = my.n;
+    v[1].textContent = '×' + my.best;
+    v[2].textContent = fmtTon(bal);
+  }
+  const balCard = $('#profile .bal');
+  if (balCard) balCard.innerHTML = `<div class="g"><span class="m">Баланс</span><b>${fmtTon(bal)} TON</b></div>`;
   const av = document.querySelector('#profile .av.big');
   if (av) av.innerHTML = avatarHTML;
   const meSpan = document.querySelector('.me span');
@@ -409,17 +401,18 @@ profile = V.profile = () => {
     ? `<img src="${TG_PHOTO}" style="width:100%;height:100%;object-fit:cover">`
     : TG_NAME[0].toUpperCase();
   if (!tc) return;
-  const wrap = $('#profile .bal').parentElement;
-  wrap.insertAdjacentHTML('beforeend',
+  const host = balCard ? balCard.parentElement : $('#profile');
+  if (!host) return;
+  host.querySelectorAll('[data-a="live:ton"],[data-a="live:deposit"],[data-a="live:withdraw"]').forEach(e => e.remove());
+  host.insertAdjacentHTML('beforeend',
     `<button class="btn" style="background:#0098EA;color:#fff" data-a="live:ton">${tc.account ? 'Кошелёк ' + shortAddr() + ' · отключить' : 'Подключить TON-кошелёк'}</button>`);
-  wrap.insertAdjacentHTML('beforeend',
-    `<button class="btn o" data-a="live:deposit">Пополнить</button>`);
-  wrap.insertAdjacentHTML('beforeend',
-    `<button class="btn o" data-a="live:withdraw">Вывести</button>`);
+  host.insertAdjacentHTML('beforeend', `<button class="btn o" data-a="live:deposit">Пополнить</button>`);
+  host.insertAdjacentHTML('beforeend', `<button class="btn o" data-a="live:withdraw">Вывести</button>`);
 };
 
 addEventListener('click', e => {
   if (e.target.closest('[data-a="live:ton"]')) {
+    if (!tc) return toast('TON Connect не загрузился');
     (tc.account ? tc.disconnect() : tc.openModal()).catch(() => toast('Не удалось, попробуйте ещё раз'));
   }
   if (e.target.closest('[data-a="live:deposit"]')) {
