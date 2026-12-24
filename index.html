@@ -26,7 +26,7 @@ h1{font-size:32px;line-height:1.12;letter-spacing:-.03em}h2{font-size:19px;margi
 h3{font-size:12px;letter-spacing:.12em;color:var(--m);margin:24px 6px 10px}
 .m{color:var(--m);font-size:13.5px}.g{flex:1;min-width:0}
 .card{background:var(--s);border:1px solid var(--line);border-radius:24px;padding:16px}
-.scr{display:none}.scr.on{display:block;animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.scr{display:none}.scr.on{display:block}
 .btn{display:block;width:100%;padding:17px;border-radius:99px;font-weight:600;font-size:17px;background:#fff;color:#000;margin-top:10px;text-align:center}
 .btn.o{background:var(--s);color:#fff;border:1px solid var(--line)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:99px;background:var(--s);border:1px solid var(--line);font-size:13.5px;font-weight:600;position:relative}
@@ -263,7 +263,6 @@ if(a=='game')game(v);if(a=='play')play(v);
 if(a=='cell'&&!t.textContent){const m=R(5)==0;t.textContent=m?'✹':'◆';t.style.background=m?'#3f3f46':'#fff';t.style.color=m?'#fff':'#000'}
 if(a=='f'){F=v;activity()}
 if(a=='w'){clearTimeout(window.c);W=v;wallet()}
-
 if(a=='tx')toast('Подробности операции пока недоступны.');
 if(a=='ev')toast('Подробности пока недоступны.');
 if(a=='about')toast('HOLYGAME: игры на очки, без ставок и вывода денег.');
